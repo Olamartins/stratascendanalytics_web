@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+npm-debug.log*
+coverage/
+*.tsbuildinfo
+uploads/
+backend/uploads/*
+!backend/uploads/.htaccess

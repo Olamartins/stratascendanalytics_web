@@ -13,7 +13,7 @@ export const pool = mysql.createPool({
   namedPlaceholders: true,
 });
 
-export async function query<T = unknown>(sql: string, params: ExecuteValues = []): Promise<T> {
-  const [rows] = await pool.execute(sql, params);
+export async function query<T = unknown>(sql: string, params: unknown[] = []): Promise<T> {
+  const [rows] = await pool.execute(sql, params as ExecuteValues);
   return rows as T;
 }

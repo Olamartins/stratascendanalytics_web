@@ -10,3 +10,5 @@ npm-debug.log*
 coverage/
 *.tsbuildinfo
 uploads/
+backend/uploads/*
+!backend/uploads/.htaccess

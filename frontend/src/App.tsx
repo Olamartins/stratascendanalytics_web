@@ -3,10 +3,74 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import Home from './pages/Home';
+import About from './pages/About';
+import Services from './pages/Services';
+import Products from './pages/Products';
+import ProductDetail from './pages/ProductDetail';
+import Resources from './pages/Resources';
+import ResourceDetail from './pages/ResourceDetail';
+import Trainings from './pages/Trainings';
+import TrainingDetail from './pages/TrainingDetail';
+import Blog from './pages/Blog';
+import PostDetail from './pages/PostDetail';
+import Contact from './pages/Contact';
+import CmsPage from './pages/CmsPage';
+import Checkout from './pages/Checkout';
+import CheckoutReturn from './pages/CheckoutReturn';
+import Downloads from './pages/Downloads';
 import NotFound from './pages/NotFound';
+import AdminApp from './pages/admin/AdminApp';
+
+function PublicLayout() {
+  return (
+    <>
+      <Header />
+      <main id="main" className="flex-1">
+        <RoutesLocation />
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function RoutesLocation() {
+  const location = useLocation();
+  return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/services" element={<Services />} />
+        <Route path="/products" element={<Products />} />
+        <Route path="/products/:slug" element={<ProductDetail />} />
+        <Route path="/resources" element={<Resources />} />
+        <Route path="/resources/:slug" element={<ResourceDetail />} />
+        <Route path="/training" element={<Trainings />} />
+        <Route path="/training/:slug" element={<TrainingDetail />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:slug" element={<PostDetail />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/checkout/return" element={<CheckoutReturn />} />
+        <Route path="/downloads" element={<Downloads />} />
+        <Route
+          path="/terms"
+          element={<CmsPage slug="terms" fallbackTitle="Terms of Service" fallbackHtml="<h1>Terms of Service</h1><p>Placeholder terms — replace via the admin CMS before go-live.</p>" />}
+        />
+        <Route
+          path="/privacy"
+          element={<CmsPage slug="privacy" fallbackTitle="Privacy Policy" fallbackHtml="<h1>Privacy Policy</h1><p>Placeholder privacy policy — replace via the admin CMS before go-live.</p>" />}
+        />
+        <Route path="/page/:slug" element={<CmsPage />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </AnimatePresence>
+  );
+}
 
 export default function App() {
   const location = useLocation();
+  const isAdmin = location.pathname.startsWith('/admin');
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -16,18 +80,13 @@ export default function App() {
       >
         Skip to content
       </a>
-      <Header />
-      <main id="main" className="flex-1">
-        <AnimatePresence mode="wait">
-          <Routes location={location} key={location.pathname}>
-            <Route path="/" element={<Home />} />
-            {/* Phase 4 adds: /about /services /products /products/:slug /resources /resources/:slug
-                /training /training/:slug /blog /blog/:slug /contact /terms /privacy /checkout */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </AnimatePresence>
-      </main>
-      <Footer />
+      {isAdmin ? (
+        <Routes>
+          <Route path="/admin/*" element={<AdminApp />} />
+        </Routes>
+      ) : (
+        <PublicLayout />
+      )}
     </div>
   );
 }

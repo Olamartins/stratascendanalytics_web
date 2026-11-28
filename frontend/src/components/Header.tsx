@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { BarChart3, Menu, X } from 'lucide-react';
+import { BarChart3, Menu, ShoppingCart, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Container from './Container';
 import ThemeToggle from './ThemeToggle';
+import { useCart } from '../context/cart';
 
 const NAV = [
   { to: '/', label: 'Home' },
@@ -19,6 +20,7 @@ const NAV = [
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { count } = useCart();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -61,6 +63,18 @@ export default function Header() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          <Link
+            to="/checkout"
+            aria-label={`Cart, ${count} item${count === 1 ? '' : 's'}`}
+            className="focus-ring relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-raised text-ink-muted shadow-mat-1 transition-colors hover:text-primary"
+          >
+            <ShoppingCart size={18} />
+            {count > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-white">
+                {count}
+              </span>
+            )}
+          </Link>
           <Link
             to="/contact"
             className="focus-ring hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-contrast shadow-mat-1 transition-transform hover:-translate-y-0.5 hover:shadow-mat-2 sm:inline-flex"

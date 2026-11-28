@@ -18,8 +18,17 @@ export function createApp() {
       credentials: true,
     }),
   );
-  app.use(express.json({ limit: '1mb' }));
+  // Keep the raw body for Paystack webhook signature verification.
+  app.use(
+    express.json({
+      limit: '1mb',
+      verify: (req, _res, buf) => {
+        (req as unknown as { rawBody?: Buffer }).rawBody = buf;
+      },
+    }),
+  );
   app.use(cookieParser());
+  app.use('/uploads', express.static(env.UPLOAD_DIR, { index: false, maxAge: '7d' }));
 
   const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,

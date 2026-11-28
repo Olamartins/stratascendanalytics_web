@@ -42,15 +42,15 @@ cd frontend && npm install && npm run dev
 ## Phases
 
 1. Discovery + content map — `docs/CONTENT_MAP.md` ✅
-2. Repo scaffolding, theme tokens, demo page, SQL schema, `.env.example` — this PR ✅
-3. DB schema & seed ✅ (importable now)
-4. Public pages (Products/Resources/Training/Blog/Contact) — next
-5. Backend CRUD + media + audit — next
-6. Admin GUI — next
-7. Paystack checkout + webhooks — next
-8. QA & accessibility
-9. cPanel/Namecheap deployment artifacts — `docs/DEPLOYMENT.md`
-10. Handoff runbook
+2. Repo scaffolding, theme tokens, demo page, SQL schema, `.env.example` ✅
+3. DB schema & seed ✅ (`database/schema.sql` + `seed.sql`)
+4. Public pages ✅ — Home, About, Services, Products (+detail), Resources (+detail), Training (+detail), Blog (+post), Contact, Terms/Privacy, Checkout, Downloads, 404; cart with localStorage; data from API with placeholder fallback
+5. Backend CRUD + media + audit ✅ — pages/products/resources/trainings CRUD, media upload/library, settings, users & roles, search, contact, dashboard KPIs, audit logs; all SQL via prepared statements, zod validation
+6. Admin GUI ✅ — `/admin` (JWT cookie login): Dashboard, Pages & Blog, Products, Resources, Trainings, Orders (refund/mark-paid), Customers, Media, Users & Roles, Settings, Audit Logs; TipTap rich-text editor, modal forms, searchable tables
+7. Paystack payments ✅ — `/api/checkout/initiate` (server-side pricing), Paystack redirect, `/api/checkout/verify/:reference`, HMAC-verified `/api/paystack/webhook`, refunds, HMAC-signed download tokens, receipt/enrollment emails (SMTP)
+8. QA & accessibility ✅ — see `docs/QA.md` (lint/build/tests green; manual checklist)
+9. cPanel/Namecheap deployment ✅ — `docs/DEPLOYMENT.md` + `frontend/public/.htaccess` + `backend/uploads/.htaccess`
+10. Handoff ✅ — this README + per-app READMEs + `api/openapi.yaml`
 
 ## Libraries used
 
@@ -62,5 +62,13 @@ cd frontend && npm install && npm run dev
   [helmet](https://helmetjs.github.io)/[cors](https://github.com/expressjs/cors)/[express-rate-limit](https://github.com/expressjs/rate-limiter).
 - Planned for CMS phase: [TipTap](https://tiptap.dev) rich-text editor.
 - Payments: [Paystack API](https://paystack.com/docs/api) (server-side init + signature-verified webhooks).
+
+## Production env vars
+
+See `.env.example`. Backend runtime needs: `DB_*`, `JWT_SECRET`, `COOKIE_SECURE=true`, `PAYSTACK_SECRET_KEY`/`PAYSTACK_PUBLIC_KEY`, `SMTP_*`, `FRONTEND_URL`, `CORS_ORIGIN`, `APP_URL`, `UPLOAD_DIR`. Frontend build needs only `VITE_API_URL` (set in `frontend/.env.production`).
+
+## Paystack test mode
+
+Use `sk_test_...`/`pk_test_...` and test card `4084 0840 8408 4081` (any future expiry/CVV). Webhook URL: `https://<api-host>/api/paystack/webhook`. See `docs/DEPLOYMENT.md` §4.
 
 No secrets are committed — all keys live in `.env` (see `.env.example`).

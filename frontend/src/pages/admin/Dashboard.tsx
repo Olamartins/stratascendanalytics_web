@@ -52,7 +52,7 @@ export default function Dashboard() {
       <h1 className="font-display text-2xl font-bold">Dashboard</h1>
       <p className="mt-1 text-sm text-ink-muted">Sales, enrollments and recent orders at a glance.</p>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {cards.map((c) => (
           <Link key={c.label} to={c.to} className="focus-ring rounded-mat border border-line bg-surface-raised p-5 shadow-mat-1 transition-shadow hover:shadow-mat-2">
             <div className="flex items-center gap-2 text-ink-faint"><c.icon size={17} aria-hidden /><span className="text-xs font-semibold uppercase tracking-wider">{c.label}</span></div>
@@ -80,7 +80,7 @@ export default function Dashboard() {
                 <td className="px-4 py-3 text-ink-faint">{new Date(o.created_at).toLocaleString()}</td>
               </tr>
             ))}
-            {data.recentOrders.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-ink-faint">No orders yet.</td></tr>}
+            {data.recentOrders.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-left text-ink-faint sm:text-center">No orders yet.</td></tr>}
           </tbody>
         </table>
       </div>

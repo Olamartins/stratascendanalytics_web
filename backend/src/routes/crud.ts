@@ -36,44 +36,6 @@ export function makeCrudRouter(cfg: CrudConfig) {
 
   const parseRow = (row: Record<string, unknown>) => row; // mysql2 already parses JSON columns
 
-  // ---- public ----
-  router.get('/', async (req, res, next) => {
-    try {
-      const q = typeof req.query.q === 'string' ? `%${req.query.q}%` : null;
-      const filter = filterColumn && typeof req.query[filterColumn] === 'string' ? String(req.query[filterColumn]) : null;
-      const where: string[] = ['published = 1'];
-      const params: unknown[] = [];
-      if (q) {
-        where.push('(title LIKE ? OR description_html LIKE ? OR excerpt LIKE ?)');
-        params.push(q, q, q);
-      }
-      if (filter) {
-        where.push(`${filterColumn} = ?`);
-        params.push(filter);
-      }
-      const rows = await query<Record<string, unknown>[]>(
-        `SELECT ${cfg.publicColumns} FROM ${table} WHERE ${where.join(' AND ')} ORDER BY created_at DESC LIMIT 200`,
-        params,
-      );
-      res.json({ items: rows.map(parseRow) });
-    } catch (err) {
-      next(err);
-    }
-  });
-
-  router.get('/:slug', async (req, res, next) => {
-    try {
-      const rows = await query<Record<string, unknown>[]>(
-        `SELECT ${cfg.publicColumns} FROM ${table} WHERE slug = ? AND published = 1 LIMIT 1`,
-        [req.params.slug],
-      );
-      if (!rows.length) throw new HttpError(404, 'Not found');
-      res.json(parseRow(rows[0]));
-    } catch (err) {
-      next(err);
-    }
-  });
-
   // ---- admin ----
   router.use('/admin', requireAuth, requireRole('admin', 'editor'));
 
@@ -91,7 +53,9 @@ export function makeCrudRouter(cfg: CrudConfig) {
       const body = req.body as Record<string, unknown>;
       const extra = cfg.onWrite?.(body, req) ?? {};
       const data: Record<string, unknown> = { ...body, ...extra };
-      if (isNew && (!data.slug || !String(data.slug).trim())) data.slug = slugify(String(data.title ?? 'untitled'));
+      const blankSlug = !data.slug || !String(data.slug).trim();
+      if (isNew && blankSlug) data.slug = slugify(String(data.title ?? 'untitled'));
+      else if (blankSlug) delete data.slug; // editing: a cleared slug keeps the current one
       if (data.slug) data.slug = slugify(String(data.slug));
       for (const f of jsonFields) {
         if (data[f] !== undefined && typeof data[f] !== 'string') data[f] = JSON.stringify(data[f]);
@@ -133,6 +97,46 @@ export function makeCrudRouter(cfg: CrudConfig) {
       await query(`DELETE FROM ${table} WHERE id = ?`, [id]);
       await logAudit(req, `delete_${cfg.resourceType}`, cfg.resourceType, id, {});
       res.json({ ok: true });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // ---- public ----
+  // Registered AFTER the admin routes: GET /:slug would otherwise swallow GET /admin
+  // (it treated "admin" as a slug and returned 404 for every admin list).
+  router.get('/', async (req, res, next) => {
+    try {
+      const q = typeof req.query.q === 'string' ? `%${req.query.q}%` : null;
+      const filter = filterColumn && typeof req.query[filterColumn] === 'string' ? String(req.query[filterColumn]) : null;
+      const where: string[] = ['published = 1'];
+      const params: unknown[] = [];
+      if (q) {
+        where.push('(title LIKE ? OR description_html LIKE ? OR excerpt LIKE ?)');
+        params.push(q, q, q);
+      }
+      if (filter) {
+        where.push(`${filterColumn} = ?`);
+        params.push(filter);
+      }
+      const rows = await query<Record<string, unknown>[]>(
+        `SELECT ${cfg.publicColumns} FROM ${table} WHERE ${where.join(' AND ')} ORDER BY created_at DESC LIMIT 200`,
+        params,
+      );
+      res.json({ items: rows.map(parseRow) });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get('/:slug', async (req, res, next) => {
+    try {
+      const rows = await query<Record<string, unknown>[]>(
+        `SELECT ${cfg.publicColumns} FROM ${table} WHERE slug = ? AND published = 1 LIMIT 1`,
+        [req.params.slug],
+      );
+      if (!rows.length) throw new HttpError(404, 'Not found');
+      res.json(parseRow(rows[0]));
     } catch (err) {
       next(err);
     }

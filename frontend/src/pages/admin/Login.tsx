@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BarChart3, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { adminPost } from './api';
+import Logo from '../../components/Logo';
 
 export default function AdminLogin() {
   const nav = useNavigate();
@@ -27,13 +28,7 @@ export default function AdminLogin() {
     <div className="flex min-h-screen items-center justify-center bg-surface px-4">
       <div className="w-full max-w-sm rounded-mat-lg border border-line bg-surface-raised p-8 shadow-mat-3">
         <div className="flex items-center gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-contrast">
-            <BarChart3 size={22} aria-hidden />
-          </span>
-          <div>
-            <p className="font-display font-bold">Stratascend Admin</p>
-            <p className="text-xs text-ink-faint">CMS sign in</p>
-          </div>
+          <Logo sub="CMS sign in" />
         </div>
         <form onSubmit={submit} className="mt-6 space-y-4">
           <div>

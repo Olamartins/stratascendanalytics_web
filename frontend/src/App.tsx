@@ -55,11 +55,11 @@ function RoutesLocation() {
         <Route path="/downloads" element={<Downloads />} />
         <Route
           path="/terms"
-          element={<CmsPage slug="terms" fallbackTitle="Terms of Service" fallbackHtml="<h1>Terms of Service</h1><p>Placeholder terms — replace via the admin CMS before go-live.</p>" />}
+          element={<CmsPage slug="terms" fallbackTitle="Terms of Service" fallbackHtml="<p>Our Terms of Service could not be loaded right now. Please refresh the page or contact us for a copy.</p>" />}
         />
         <Route
           path="/privacy"
-          element={<CmsPage slug="privacy" fallbackTitle="Privacy Policy" fallbackHtml="<h1>Privacy Policy</h1><p>Placeholder privacy policy — replace via the admin CMS before go-live.</p>" />}
+          element={<CmsPage slug="privacy" fallbackTitle="Privacy Policy" fallbackHtml="<p>Our Privacy Policy could not be loaded right now. Please refresh the page or contact us for a copy.</p>" />}
         />
         <Route path="/page/:slug" element={<CmsPage />} />
         <Route path="*" element={<NotFound />} />

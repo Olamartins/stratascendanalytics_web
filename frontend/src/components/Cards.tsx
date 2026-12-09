@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { CalendarDays, Users, ArrowRight, ShoppingCart, GraduationCap } from 'lucide-react';
+import { CalendarDays, Users, ArrowRight, ArrowUpRight, Globe, ShoppingCart, GraduationCap } from 'lucide-react';
+import { PLATFORMS, PRODUCT_TYPES, domainOf, priceLabel, primaryAction } from '../lib/products';
 import type { Product, Resource, Training } from '../lib/types';
 import { Badge, Price } from './ui';
 import { useCart } from '../context/cart';
@@ -29,25 +31,53 @@ function Cover({ label, kind }: { label: string; kind: string }) {
 
 export function ProductCard({ p, index = 0 }: { p: Product; index?: number }) {
   const { add } = useCart();
+  const info = PRODUCT_TYPES[p.type] ?? PRODUCT_TYPES.template;
+  const Icon = info.icon;
+  const action = primaryAction(p);
+  const domain = domainOf(p.app_url);
+  const [imgOk, setImgOk] = useState(true);
+  const btn =
+    'focus-ring relative z-10 inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-primary-contrast shadow-mat-1 transition-transform hover:-translate-y-0.5';
   return (
-    <motion.article {...cardMotion} transition={{ ...cardMotion.transition, delay: (index % 3) * 0.07 }} className={cardCls}>
-      <Link to={`/products/${p.slug}`} aria-label={p.title}>
-        <Cover label={p.title.slice(0, 2).toUpperCase()} kind={p.type} />
-      </Link>
+    <motion.article {...cardMotion} transition={{ ...cardMotion.transition, delay: (index % 3) * 0.07 }} className={`${cardCls} relative`}>
+      <div className={`relative flex h-36 items-end bg-gradient-to-br p-5 text-white ${info.cover}`}>
+        {p.images?.[0] && imgOk ? (
+          <img src={p.images[0]} alt="" loading="lazy" onError={() => setImgOk(false)} className="absolute inset-0 h-full w-full object-cover opacity-90" />
+        ) : (
+          <Icon size={64} strokeWidth={1.25} className="absolute right-4 top-4 opacity-25" aria-hidden />
+        )}
+        <span className="relative inline-flex items-center gap-1.5 rounded-full bg-black/25 px-2.5 py-1 text-[11px] font-semibold backdrop-blur">
+          <Icon size={13} aria-hidden /> {info.label}
+        </span>
+      </div>
       <div className="flex flex-1 flex-col p-5">
         <h3 className="font-display text-lg font-bold leading-snug">
-          <Link to={`/products/${p.slug}`} className="focus-ring rounded hover:text-primary">{p.title}</Link>
+          {/* Whole card is clickable through this link's ::after; buttons sit above it. */}
+          <Link to={`/products/${p.slug}`} className="focus-ring rounded after:absolute after:inset-0 hover:text-primary">{p.title}</Link>
         </h3>
-        <p className="mt-1 text-xs text-ink-faint">{p.category ?? 'Digital product'}</p>
-        <div className="mt-auto flex items-center justify-between pt-5">
-          <Price cents={p.price_cents} currency={p.currency} className="font-display text-lg font-extrabold text-primary" />
-          <button
-            type="button"
-            onClick={() => add({ kind: 'product', id: p.id, title: p.title, slug: p.slug, price_cents: p.price_cents })}
-            className="focus-ring inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-primary-contrast shadow-mat-1 transition-transform hover:-translate-y-0.5"
-          >
-            <ShoppingCart size={14} aria-hidden /> Add
-          </button>
+        {p.tagline && <p className="mt-1 line-clamp-2 text-sm text-ink-muted">{p.tagline}</p>}
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-faint">
+          {domain && (
+            <span className="inline-flex items-center gap-1"><Globe size={12} aria-hidden /> {domain}</span>
+          )}
+          {!!p.platforms?.length && <span>{p.platforms.map((pl) => PLATFORMS[pl]).join(' · ')}</span>}
+          {!domain && !p.platforms?.length && <span>{p.category ?? info.label}</span>}
+        </div>
+        <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+          <span className="font-display text-lg font-extrabold text-primary">{priceLabel(p)}</span>
+          {action.kind === 'cart' ? (
+            <button type="button" onClick={() => add({ kind: 'product', id: p.id, title: p.title, slug: p.slug, price_cents: p.price_cents })} className={btn}>
+              <ShoppingCart size={14} aria-hidden /> Add
+            </button>
+          ) : action.kind === 'external' ? (
+            <a href={action.href} target="_blank" rel="noopener noreferrer" className={btn}>
+              Visit <ArrowUpRight size={13} aria-hidden />
+            </a>
+          ) : (
+            <Link to={action.href ?? '/contact'} className={btn}>
+              Enquire <ArrowRight size={13} aria-hidden />
+            </Link>
+          )}
         </div>
       </div>
     </motion.article>

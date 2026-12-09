@@ -1,4 +1,4 @@
-import type { PagePost, Product, Resource, Training } from './types';
+import type { PagePost, Product, Resource, Testimonial, Training } from './types';
 
 const API = import.meta.env.VITE_API_URL ?? '';
 
@@ -85,6 +85,9 @@ export const fetchCmsPage = (slug: string, fallbackHtml: string, fallbackTitle: 
     id: 0, title: fallbackTitle, slug, type: 'page', content_html: fallbackHtml, excerpt: null,
     meta_title: fallbackTitle, meta_desc: null, featured_image: null, published: 1,
   });
+/** Published client feedback. Falls back to none, so the section stays hidden if the API is down. */
+export const fetchTestimonials = () =>
+  get<{ items: Testimonial[] }>('/api/testimonials', { items: [] }).then((r) => r.items);
 export const searchAll = (q: string) =>
   get<{ results: { type: string; title: string; slug: string; excerpt: unknown; url: string }[] }>(
     `/api/search?q=${encodeURIComponent(q)}`,

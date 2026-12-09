@@ -5,6 +5,8 @@ import Dashboard from './Dashboard';
 import CrudManager, { type Column, type Field } from './CrudManager';
 import OrdersAdmin from './OrdersAdmin';
 import MediaAdmin from './MediaAdmin';
+import ProductsAdmin from './ProductsAdmin';
+import TestimonialsAdmin from './TestimonialsAdmin';
 import SettingsAdmin from './SettingsAdmin';
 import { AuditAdmin, CustomersAdmin } from './SimpleList';
 import { Price } from '../../components/ui';
@@ -34,27 +36,6 @@ const pagesColumns: Column<{ id: number }>[] = [
   { key: 'type', label: 'Type' },
   { key: 'published', label: 'Status', render: (r) => publishedBadge(r as unknown as Record<string, unknown>) },
   { key: 'updated_at', label: 'Updated', render: (r) => new Date(String((r as unknown as Record<string, unknown>).updated_at)).toLocaleString() },
-];
-
-const productFields: Field[] = [
-  { name: 'title', label: 'Title' },
-  { name: 'slug', label: 'Slug', placeholder: 'auto from title' },
-  { name: 'type', label: 'Type', type: 'select', options: [{ value: 'ebook', label: 'Ebook' }, { value: 'template', label: 'Template' }, { value: 'solution', label: 'Solution/service' }] },
-  { name: 'category', label: 'Category' },
-  { name: 'price_cents', label: 'Price (kobo/cents, e.g. 1500000 = ₦15,000)', type: 'number' },
-  { name: 'currency', label: 'Currency', placeholder: 'NGN' },
-  { name: 'tags', label: 'Tags (comma separated)' },
-  { name: 'images', label: 'Images (JSON array of paths)', type: 'json' },
-  { name: 'files', label: 'Downloadable files (JSON [{name,path}])', type: 'json' },
-  { name: 'published', label: 'Published', type: 'checkbox' },
-  { name: 'description_html', label: 'Description', type: 'rich', full: true },
-];
-
-const productColumns: Column<{ id: number }>[] = [
-  { key: 'title', label: 'Title' },
-  { key: 'type', label: 'Type' },
-  { key: 'price_cents', label: 'Price', render: (r) => <Price cents={Number((r as unknown as Record<string, unknown>).price_cents)} /> },
-  { key: 'published', label: 'Status', render: (r) => publishedBadge(r as unknown as Record<string, unknown>) },
 ];
 
 const resourceFields: Field[] = [
@@ -103,7 +84,7 @@ const userFields: Field[] = [
   { name: 'name', label: 'Name' },
   { name: 'email', label: 'Email' },
   { name: 'role', label: 'Role', type: 'select', options: [{ value: 'viewer', label: 'Viewer' }, { value: 'editor', label: 'Editor' }, { value: 'admin', label: 'Admin' }] },
-  { name: 'password', label: 'Password (required on create; blank = unchanged)', placeholder: 'min 8 chars' },
+  { name: 'password', label: 'Password (required on create; blank = unchanged)', type: 'password', placeholder: 'min 8 chars' },
 ];
 
 const userColumns: Column<{ id: number }>[] = [
@@ -125,14 +106,15 @@ export default function AdminApp() {
       <Route path="login" element={<AdminLogin />} />
       <Route path="" element={<AdminLayout />}>
         <Route index element={<Dashboard />} />
-        <Route path="pages" element={<CrudManager title="Pages & Blog" adminBase="/api/pages" columns={pagesColumns} fields={pagesFields} defaults={{ type: 'page', published: false }} />} />
-        <Route path="products" element={<CrudManager title="Products" adminBase="/api/products" columns={productColumns} fields={productFields} defaults={{ type: 'template', currency: 'NGN', price_cents: 0, published: false }} transform={tagsTransform} />} />
-        <Route path="resources" element={<CrudManager title="Resources" adminBase="/api/resources" columns={resourceColumns} fields={resourceFields} defaults={{ kind: 'ebook', currency: 'NGN', price_cents: 0, published: false }} transform={tagsTransform} />} />
-        <Route path="trainings" element={<CrudManager title="Trainings" adminBase="/api/trainings" columns={trainingColumns} fields={trainingFields} defaults={{ currency: 'NGN', price_cents: 0, published: false }} />} />
+        <Route path="pages" element={<CrudManager title="Pages & Blog" singular="page or post" adminBase="/api/pages" columns={pagesColumns} fields={pagesFields} defaults={{ type: 'page', published: false }} />} />
+        <Route path="products" element={<ProductsAdmin />} />
+        <Route path="resources" element={<CrudManager title="Resources" singular="resource" adminBase="/api/resources" columns={resourceColumns} fields={resourceFields} defaults={{ kind: 'ebook', currency: 'NGN', price_cents: 0, published: false }} transform={tagsTransform} />} />
+        <Route path="trainings" element={<CrudManager title="Trainings" singular="training" adminBase="/api/trainings" columns={trainingColumns} fields={trainingFields} defaults={{ currency: 'NGN', price_cents: 0, published: false }} />} />
+        <Route path="testimonials" element={<TestimonialsAdmin />} />
         <Route path="orders" element={<OrdersAdmin />} />
         <Route path="customers" element={<CustomersAdmin />} />
         <Route path="media" element={<MediaAdmin />} />
-        <Route path="users" element={<CrudManager title="Users & Roles" adminBase="/api/admin/users" columns={userColumns} fields={userFields} defaults={{ role: 'viewer' }} />} />
+        <Route path="users" element={<CrudManager title="Users & Roles" singular="user" adminBase="/api/admin/users" adminOnly columns={userColumns} fields={userFields} defaults={{ role: 'viewer' }} />} />
         <Route path="settings" element={<SettingsAdmin />} />
         <Route path="audit" element={<AuditAdmin />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />

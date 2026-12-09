@@ -20,7 +20,7 @@ that the admin can edit through the CMS.
 
 1. **Header/nav** — brand logo, menu, CTA button.
 2. **Hero** — headline "Elevating Strategy, Empowering Growth"; sub: businesses thrive by acting on data; CTA "Find out how!" → services.
-3. **"Hire Us For" service grid (6 cards)** — Data Analytics as a Service (DAaaS), Business Intelligence, Data Visualization / Dashboards, Predictive Analytics, Web Development, Training & Capacity Building. Each card: title, tagline, short description.
+3. **"Hire Us For" service grid (6 cards)** — Data Analytics as a Service (DAaaS), Business Intelligence, Data Visualization / Dashboards, Predictive Analytics, Web and Software Development, Training & Capacity Building. Each card: title, tagline, short description.
 4. **About blurb** — "more than a digital agency — your growth partners"; Vision ("leading force in elevating strategy through data") and Mission ("actionable, innovative analytics solutions").
 5. **Clients We Worked With** — logo strip (S&S Ali, RotnikTech Consult, Hausoriginal, VizNerd).
 6. **Why Choose Us** — listening, impartial advice, honest pricing narrative.
@@ -36,7 +36,7 @@ Intro: "Insights that Drive Action". Eight service blocks, each with a headline,
 2. Business Intelligence — unified single source of truth, 360° view, automated real-time reporting, custom KPIs.
 3. Data Visualization — interactive dashboards in Power BI / Tableau / Excel, role-based, mobile-responsive.
 4. Predictive Analytics — forecasting, risk modeling, customer segmentation, AI trend analysis.
-5. Web Development — responsive, secure, SEO-ready sites with analytics integration.
+5. Web and Software Development — responsive, secure, SEO-ready sites with analytics integration.
 6. Digital Transformation — process automation, cloud migration, AI-driven operations.
 7. Training & Capacity Building — individual 1:1, corporate workshops, self-paced; areas: data/BI analysis, visualization (Excel/Power BI/Tableau), web dev.
 8. Dashboard Templates (Power BI & more) — pre-built customizable templates → maps to **sellable Resources/Products**.

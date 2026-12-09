@@ -4,16 +4,19 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { ThemeProvider } from './theme/ThemeContext';
 import { CartProvider } from './context/CartContext';
+import { SiteSettingsProvider } from './context/SiteSettingsContext';
 import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <ThemeProvider>
-      <CartProvider>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </CartProvider>
-    </ThemeProvider>
+    <SiteSettingsProvider>
+      <ThemeProvider>
+        <CartProvider>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </CartProvider>
+      </ThemeProvider>
+    </SiteSettingsProvider>
   </React.StrictMode>,
 );

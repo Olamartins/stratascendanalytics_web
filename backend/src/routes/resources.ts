@@ -11,9 +11,10 @@ export const pagesRouter = makeCrudRouter({
 export const productsRouter = makeCrudRouter({
   table: 'products',
   resourceType: 'product',
-  publicColumns: 'id, title, slug, description_html, price_cents, currency, type, category, tags, images, published, created_at, updated_at',
+  publicColumns:
+    'id, title, tagline, slug, description_html, price_cents, currency, pricing_model, billing_period, cta_label, type, category, app_url, demo_url, platforms, version, tags, features, images, published, created_at, updated_at',
   schema: productSchema,
-  jsonFields: ['tags', 'images', 'files'],
+  jsonFields: ['tags', 'images', 'files', 'platforms', 'features'],
 });
 
 export const resourcesRouter = makeCrudRouter({

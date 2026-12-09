@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
-import { BarChart3, Facebook, Twitter, Youtube } from 'lucide-react';
+import { Facebook, Twitter, Youtube } from 'lucide-react';
 import Container from './Container';
+import { formatPhone, useSiteSettings } from '../context/siteSettings';
+import Logo from './Logo';
 
 const COLS: { title: string; links: { to: string; label: string }[] }[] = [
   { title: 'Company', links: [
@@ -20,32 +22,37 @@ const COLS: { title: string; links: { to: string; label: string }[] }[] = [
 ];
 
 export default function Footer() {
+  const { site, footer } = useSiteSettings();
+  const socials = [
+    { href: site.socials.facebook, label: 'Facebook', Icon: Facebook },
+    { href: site.socials.twitter, label: 'X (Twitter)', Icon: Twitter },
+    { href: site.socials.youtube, label: 'YouTube', Icon: Youtube },
+  ].filter((s) => s.href);
   return (
     <footer className="mt-24 border-t border-line bg-surface-sunken">
       <Container className="grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-contrast">
-              <BarChart3 size={20} aria-hidden />
-            </span>
-            <span className="font-display text-lg font-bold">Stratascend<span className="text-primary">Analytics</span></span>
-          </div>
+          <Logo />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-muted">
-            Data analytics as a service, BI, dashboards, predictive analytics and training —
-            elevating strategy, empowering growth.
+            Data analytics as a service, BI, dashboards, predictive analytics and training.
           </p>
-          <div className="mt-5 flex gap-2">
-            {[Facebook, Twitter, Youtube].map((Icon, i) => (
-              <a
-                key={i}
-                href="#"
-                aria-label="Social link"
-                className="focus-ring flex h-9 w-9 items-center justify-center rounded-full bg-surface-raised text-ink-muted shadow-mat-1 transition-colors hover:text-primary"
-              >
-                <Icon size={16} />
-              </a>
-            ))}
-          </div>
+          {site.tagline && <p className="mt-2 text-sm font-semibold text-primary">{site.tagline}</p>}
+          {socials.length > 0 && (
+            <div className="mt-5 flex gap-2">
+              {socials.map(({ href, label, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="focus-ring flex h-9 w-9 items-center justify-center rounded-full bg-surface-raised text-ink-muted shadow-mat-1 transition-colors hover:text-primary"
+                >
+                  <Icon size={16} />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
         {COLS.map((col) => (
           <nav key={col.title} aria-label={col.title}>
@@ -64,8 +71,8 @@ export default function Footer() {
       </Container>
       <div className="border-t border-line py-5">
         <Container className="flex flex-col items-center justify-between gap-2 text-xs text-ink-faint sm:flex-row">
-          <p>© {new Date().getFullYear()} Stratascend Analytics. All rights reserved.</p>
-          <p>3, Daniella Close, Elikpokwuodu, Port Harcourt · +234 901 450 6008</p>
+          <p>© {new Date().getFullYear()} {footer.copyright || site.name}. All rights reserved.</p>
+          <p>{[site.address, site.phone && formatPhone(site.phone)].filter(Boolean).join(' · ')}</p>
         </Container>
       </div>
     </footer>

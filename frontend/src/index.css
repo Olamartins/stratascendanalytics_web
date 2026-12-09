@@ -71,3 +71,25 @@
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface;
   }
 }
+
+/* Long-form text from the CMS (legal pages, blog posts, product descriptions).
+   Stands in for the Tailwind typography plugin, which this project does not install. */
+@layer components {
+  .prose { @apply leading-relaxed; }
+  .prose > * + * { @apply mt-4; }
+  .prose h1 { @apply mt-10 font-display text-3xl font-extrabold tracking-tight text-ink; }
+  .prose h2 { @apply mt-10 scroll-mt-24 font-display text-xl font-bold text-ink sm:text-2xl; }
+  .prose h3 { @apply mt-6 font-display text-lg font-semibold text-ink; }
+  .prose > :first-child { @apply mt-0; }
+  .prose p { @apply text-ink-muted; }
+  .prose a { @apply font-medium text-primary underline underline-offset-2 hover:no-underline; }
+  .prose strong { @apply font-semibold text-ink; }
+  .prose ul { @apply list-disc space-y-1.5 pl-6 text-ink-muted marker:text-primary; }
+  .prose ol { @apply list-decimal space-y-1.5 pl-6 text-ink-muted marker:text-primary; }
+  .prose blockquote { @apply border-l-4 border-primary/40 pl-4 italic text-ink-muted; }
+  .prose code { @apply rounded bg-surface-sunken px-1.5 py-0.5 font-mono text-sm; }
+  .prose pre { @apply overflow-x-auto rounded-mat bg-surface-sunken p-4 text-sm; }
+  .prose hr { @apply my-8 border-line; }
+  .prose table { @apply w-full text-sm; }
+  .prose th, .prose td { @apply border-b border-line px-3 py-2 text-left; }
+}

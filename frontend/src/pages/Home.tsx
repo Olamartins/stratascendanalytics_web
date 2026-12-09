@@ -9,18 +9,18 @@ import {
   LineChart,
   Rocket,
   Sparkles,
-  Star,
   Workflow,
 } from 'lucide-react';
 import Container from '../components/Container';
 import PageTransition from '../components/PageTransition';
+import Testimonials from '../components/Testimonials';
 
 const SERVICES = [
   { icon: LineChart, title: 'Data Analytics as a Service', text: 'Insight on demand, intelligence at scale — expert analytics without the overhead.' },
   { icon: LayoutDashboard, title: 'Business Intelligence', text: 'Your numbers, your story — enterprise-grade BI in one central view.' },
   { icon: BarChart3, title: 'Dashboards & Visualization', text: 'Power BI, Tableau and Excel dashboards that turn KPIs into growth levers.' },
   { icon: BrainCircuit, title: 'Predictive Analytics', text: 'Forecast demand, risk and customer behavior before the competition moves.' },
-  { icon: Rocket, title: 'Web Development', text: 'Modern, scalable, data-driven web platforms built to convert.' },
+  { icon: Rocket, title: 'Web and Software Development', text: 'Modern, scalable websites, web apps and software, built around your data.' },
   { icon: GraduationCap, title: 'Training & Capacity Building', text: 'Hands-on programs that equip your team to lead in the digital era.' },
 ];
 
@@ -28,12 +28,6 @@ const PRODUCTS = [
   { title: 'Sales Analytics Power BI Template', price: 15000, tag: 'Power BI' },
   { title: 'Excel Financial Model Kit', price: 9000, tag: 'Excel' },
   { title: 'The Data-Driven SME Playbook', price: 5000, tag: 'Ebook' },
-];
-
-const TESTIMONIALS = [
-  { quote: 'Their dashboards gave us the confidence to make quick, informed decisions. Growth followed fast.', name: 'Cynthia M.', role: 'Operations Lead' },
-  { quote: 'The training was practical and patient. Our team now reports in Power BI with real confidence.', name: 'Samuel K.', role: 'Finance Manager' },
-  { quote: 'Scattered data became one clear picture — we cut costs and improved efficiency within weeks.', name: 'Grace T.', role: 'SME Owner' },
 ];
 
 const POSTS = [
@@ -198,38 +192,7 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* Testimonials */}
-      <section className="py-20">
-        <Container>
-          <motion.div {...fadeUp} className="max-w-2xl">
-            <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">What our clients say</h2>
-            <div className="mt-3 flex items-center gap-2 text-sm text-ink-muted">
-              <span className="flex text-amber-400" aria-hidden>
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} size={16} fill="currentColor" strokeWidth={0} />
-                ))}
-              </span>
-              Rated 4.5 out of 5 by our clients
-            </div>
-          </motion.div>
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {TESTIMONIALS.map((t, i) => (
-              <motion.figure
-                key={t.name}
-                {...fadeUp}
-                transition={{ duration: 0.45, delay: i * 0.08, ease: [0.2, 0, 0, 1] }}
-                className="rounded-mat border border-line bg-surface-raised p-6 shadow-mat-1"
-              >
-                <blockquote className="text-sm leading-relaxed text-ink-muted">“{t.quote}”</blockquote>
-                <figcaption className="mt-5">
-                  <p className="font-display text-sm font-bold">{t.name}</p>
-                  <p className="text-xs text-ink-faint">{t.role}</p>
-                </figcaption>
-              </motion.figure>
-            ))}
-          </div>
-        </Container>
-      </section>
+      <Testimonials limit={3} />
 
       {/* Blog teaser */}
       <section className="bg-surface-sunken py-20">

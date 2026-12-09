@@ -39,7 +39,7 @@ export default function SimpleList({ title, path, columns }: Props) {
                   ))}
                 </tr>
               ))}
-              {rows.length === 0 && <tr><td colSpan={columns.length} className="px-4 py-10 text-center text-ink-faint">No records.</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={columns.length} className="px-4 py-10 text-left text-ink-faint sm:text-center">No records.</td></tr>}
             </tbody>
           </table>
         )}

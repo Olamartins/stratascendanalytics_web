@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Award, Eye, Handshake, Lightbulb, Timer } from 'lucide-react';
 import Container from '../components/Container';
 import PageTransition from '../components/PageTransition';
+import Testimonials from '../components/Testimonials';
 import { CtaLink, PageHero } from '../components/ui';
 
 const VALUES = [
@@ -10,13 +11,6 @@ const VALUES = [
   { icon: Handshake, name: 'Collaboration', text: 'Winning together with our clients.' },
   { icon: Lightbulb, name: 'Innovation', text: 'Harnessing AI and advanced analytics for impact.' },
   { icon: Timer, name: 'Timeliness', text: 'Delivering solutions when they matter most.' },
-];
-
-const TESTIMONIALS = [
-  { quote: 'Their dashboards gave us the confidence to make quick, informed decisions. Growth followed fast.', name: 'Cynthia M.', role: 'Operations Lead' },
-  { quote: 'The training was practical and patient. Our team now reports in Power BI with real confidence.', name: 'Samuel K.', role: 'Finance Manager' },
-  { quote: 'Scattered data became one clear picture — we cut costs and improved efficiency within weeks.', name: 'Grace T.', role: 'SME Owner' },
-  { quote: 'Seamless delivery, exactly as promised — on time and with outstanding professionalism.', name: 'Fatima O.', role: 'Managing Director' },
 ];
 
 const fadeUp = {
@@ -63,23 +57,7 @@ export default function About() {
           ))}
         </div>
 
-        <h2 className="mt-16 font-display text-2xl font-bold">What our clients say</h2>
-        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-          {TESTIMONIALS.map((t, i) => (
-            <motion.figure key={t.name} {...fadeUp} transition={{ ...fadeUp.transition, delay: i * 0.06 }} className="rounded-mat border border-line bg-surface-raised p-5 shadow-mat-1">
-              <div className="flex gap-0.5 text-amber-400" aria-label="Rated 4.5 out of 5">
-                {Array.from({ length: 5 }).map((_, s) => (
-                  <span key={s} aria-hidden className={s === 4 ? 'opacity-40' : ''}>★</span>
-                ))}
-              </div>
-              <blockquote className="mt-3 text-sm leading-relaxed text-ink-muted">“{t.quote}”</blockquote>
-              <figcaption className="mt-4">
-                <p className="font-display text-sm font-bold">{t.name}</p>
-                <p className="text-xs text-ink-faint">{t.role}</p>
-              </figcaption>
-            </motion.figure>
-          ))}
-        </div>
+        <Testimonials variant="inline" />
 
         <motion.div {...fadeUp} className="mt-16 rounded-mat-lg bg-primary px-8 py-12 text-center text-primary-contrast shadow-mat-3 sm:px-16">
           <p className="font-display text-2xl font-extrabold sm:text-3xl">“Let’s create something extraordinary together.”</p>

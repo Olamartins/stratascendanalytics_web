@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { BarChart3, Menu, ShoppingCart, X } from 'lucide-react';
+import { Menu, ShoppingCart, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Container from './Container';
 import ThemeToggle from './ThemeToggle';
 import { useCart } from '../context/cart';
+import { useSiteSettings } from '../context/siteSettings';
+import Logo from './Logo';
 
 const NAV = [
   { to: '/', label: 'Home' },
@@ -21,6 +23,10 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { count } = useCart();
+  const { header } = useSiteSettings();
+  const external = /^https?:\/\//i.test(header.ctaHref);
+  const ctaCls =
+    'focus-ring hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-contrast shadow-mat-1 transition-transform hover:-translate-y-0.5 hover:shadow-mat-2 sm:inline-flex';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -37,12 +43,7 @@ export default function Header() {
     >
       <Container className="flex h-16 items-center justify-between gap-4">
         <Link to="/" className="focus-ring flex items-center gap-2 rounded-lg" aria-label="Stratascend Analytics home">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-contrast shadow-mat-1">
-            <BarChart3 size={20} aria-hidden />
-          </span>
-          <span className="font-display text-lg font-bold tracking-tight">
-            Stratascend<span className="text-primary">Analytics</span>
-          </span>
+          <Logo />
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
@@ -75,12 +76,15 @@ export default function Header() {
               </span>
             )}
           </Link>
-          <Link
-            to="/contact"
-            className="focus-ring hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-contrast shadow-mat-1 transition-transform hover:-translate-y-0.5 hover:shadow-mat-2 sm:inline-flex"
-          >
-            Get a Quote
-          </Link>
+          {external ? (
+            <a href={header.ctaHref} target="_blank" rel="noopener noreferrer" className={ctaCls}>
+              {header.ctaLabel}
+            </a>
+          ) : (
+            <Link to={header.ctaHref} className={ctaCls}>
+              {header.ctaLabel}
+            </Link>
+          )}
           <button
             type="button"
             className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full text-ink lg:hidden"

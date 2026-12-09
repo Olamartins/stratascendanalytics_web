@@ -1,12 +1,21 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Facebook, Mail, MapPin, Phone, Send, Twitter, Youtube } from 'lucide-react';
 import Container from '../components/Container';
 import PageTransition from '../components/PageTransition';
 import { PageHero } from '../components/ui';
 import { apiPost } from '../lib/catalog';
+import { formatPhone, telHref, useSiteSettings } from '../context/siteSettings';
 
 export default function Contact() {
-  const [form, setForm] = useState({ first: '', last: '', email: '', subject: '', message: '' });
+  const { site } = useSiteSettings();
+  const socials = [
+    { href: site.socials.facebook, label: 'Facebook', Icon: Facebook },
+    { href: site.socials.twitter, label: 'X (Twitter)', Icon: Twitter },
+    { href: site.socials.youtube, label: 'YouTube', Icon: Youtube },
+  ].filter((x) => x.href);
+  const [params] = useSearchParams();
+  const [form, setForm] = useState({ first: '', last: '', email: '', subject: (params.get('subject') ?? '').slice(0, 150), message: '' });
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [error, setError] = useState('');
 
@@ -40,18 +49,22 @@ export default function Contact() {
             <div className="rounded-mat border border-line bg-surface-raised p-6 shadow-mat-1">
               <h2 className="font-display text-lg font-bold">Reach us</h2>
               <ul className="mt-4 space-y-3 text-sm text-ink-muted">
-                <li className="flex items-start gap-2.5"><MapPin size={17} className="mt-0.5 text-primary" aria-hidden /> 3, Daniella Close, Elikpokwuodu, Port Harcourt, Nigeria</li>
-                <li className="flex items-center gap-2.5"><Phone size={17} className="text-primary" aria-hidden /> <a href="tel:+2349014506008" className="focus-ring rounded hover:text-primary">+234 901 450 6008</a></li>
-                <li className="flex items-center gap-2.5"><Mail size={17} className="text-primary" aria-hidden /> <a href="mailto:hello@stratascendanalytics.com" className="focus-ring rounded hover:text-primary">hello@stratascendanalytics.com</a></li>
+                {site.address && <li className="flex items-start gap-2.5"><MapPin size={17} className="mt-0.5 shrink-0 text-primary" aria-hidden /> {site.address}</li>}
+                {site.phone && <li className="flex items-center gap-2.5"><Phone size={17} className="text-primary" aria-hidden /> <a href={telHref(site.phone)} className="focus-ring rounded hover:text-primary">{formatPhone(site.phone)}</a></li>}
+                {site.contactEmail && <li className="flex items-center gap-2.5"><Mail size={17} className="text-primary" aria-hidden /> <a href={`mailto:${site.contactEmail}`} className="focus-ring rounded hover:text-primary">{site.contactEmail}</a></li>}
               </ul>
-              <h3 className="mt-6 font-display text-sm font-bold uppercase tracking-wider text-ink-faint">Follow us</h3>
-              <div className="mt-3 flex gap-2">
-                {[Facebook, Twitter, Youtube].map((Icon, i) => (
-                  <a key={i} href="#" aria-label="Social link" className="focus-ring flex h-9 w-9 items-center justify-center rounded-full bg-surface-sunken text-ink-muted transition-colors hover:text-primary">
-                    <Icon size={16} />
-                  </a>
-                ))}
-              </div>
+              {socials.length > 0 && (
+                <>
+                  <h3 className="mt-6 font-display text-sm font-bold uppercase tracking-wider text-ink-faint">Follow us</h3>
+                  <div className="mt-3 flex gap-2">
+                    {socials.map(({ href, label, Icon }) => (
+                      <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="focus-ring flex h-9 w-9 items-center justify-center rounded-full bg-surface-sunken text-ink-muted transition-colors hover:text-primary">
+                        <Icon size={16} />
+                      </a>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           </aside>
 

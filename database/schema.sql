@@ -15,6 +15,7 @@ DROP TABLE IF EXISTS products;
 DROP TABLE IF EXISTS pages;
 DROP TABLE IF EXISTS media;
 DROP TABLE IF EXISTS settings;
+DROP TABLE IF EXISTS testimonials;
 DROP TABLE IF EXISTS users;
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -48,13 +49,23 @@ CREATE TABLE pages (
 CREATE TABLE products (
   id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   title           VARCHAR(200) NOT NULL,
+  tagline         VARCHAR(200) NULL,
   slug            VARCHAR(200) NOT NULL UNIQUE,
   description_html LONGTEXT NULL,
   price_cents     INT UNSIGNED NOT NULL DEFAULT 0,
   currency        VARCHAR(3) NOT NULL DEFAULT 'NGN',
-  type            ENUM('ebook','template','solution') NOT NULL DEFAULT 'template',
+  -- one_time = add to cart; subscription/free = link to app_url; quote = contact form
+  pricing_model   ENUM('one_time','subscription','free','quote') NOT NULL DEFAULT 'one_time',
+  billing_period  ENUM('month','year') NULL,
+  cta_label       VARCHAR(60) NULL,
+  type            ENUM('ebook','template','solution','web_app','saas','desktop_app') NOT NULL DEFAULT 'template',
   category        VARCHAR(100) NULL,
+  app_url         VARCHAR(500) NULL,   -- the app's domain / product site
+  demo_url        VARCHAR(500) NULL,
+  platforms       JSON NULL,           -- ["windows","macos","linux","web","ios","android"]
+  version         VARCHAR(50) NULL,
   tags            JSON NULL,
+  features        JSON NULL,           -- ["Offline mode", "Role-based access", ...]
   images          JSON NULL,
   files           JSON NULL,
   stock           INT NULL,
@@ -146,6 +157,20 @@ CREATE TABLE settings (
   updated_by  INT UNSIGNED NULL,
   updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_settings_user FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE testimonials (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name        VARCHAR(120) NOT NULL,
+  role        VARCHAR(120) NULL,        -- e.g. "Operations Lead"
+  company     VARCHAR(120) NULL,
+  quote       TEXT NOT NULL,
+  rating      DECIMAL(2,1) NULL,        -- 1.0 to 5.0; NULL = no stars shown
+  sort_order  INT NOT NULL DEFAULT 0,   -- lower shows first
+  published   TINYINT(1) NOT NULL DEFAULT 1,
+  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_testimonials_pub (published, sort_order)
 ) ENGINE=InnoDB;
 
 CREATE TABLE audit_logs (

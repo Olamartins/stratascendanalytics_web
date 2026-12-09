@@ -5,13 +5,27 @@ export interface Product {
   description_html: string;
   price_cents: number;
   currency: string;
-  type: 'ebook' | 'template' | 'solution';
+  type: ProductType;
+  tagline?: string | null;
   category: string | null;
+  /** The app's own domain / website, e.g. https://ledgerly.app */
+  app_url?: string | null;
+  demo_url?: string | null;
+  platforms?: Platform[] | null;
+  version?: string | null;
+  pricing_model?: PricingModel;
+  billing_period?: 'month' | 'year' | null;
+  cta_label?: string | null;
+  features?: string[] | null;
   tags: string[];
   images: string[];
-  files: { name: string; path: string }[];
+  files?: { name: string; path: string }[];
   published: number;
 }
+
+export type ProductType = 'ebook' | 'template' | 'solution' | 'web_app' | 'saas' | 'desktop_app';
+export type PricingModel = 'one_time' | 'subscription' | 'free' | 'quote';
+export type Platform = 'web' | 'windows' | 'macos' | 'linux' | 'ios' | 'android';
 
 export interface Resource {
   id: number;
@@ -76,4 +90,14 @@ export interface CartItem {
   slug: string;
   price_cents: number;
   qty: number;
+}
+
+export interface Testimonial {
+  id: number;
+  name: string;
+  role: string | null;
+  company: string | null;
+  quote: string;
+  /** 1–5 in half steps; null = no stars shown. */
+  rating: number | null;
 }

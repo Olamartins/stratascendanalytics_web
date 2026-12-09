@@ -20,7 +20,7 @@ const TABLE_BY_KIND = { product: 'products', resource: 'resources', training: 't
 
 async function lookupRow(kind: CartItem['kind'], id: number): Promise<PricedRow | null> {
   const rows = await query<PricedRow[]>(
-    `SELECT id, title, slug, price_cents, currency, published, files FROM ${TABLE_BY_KIND[kind]} WHERE id = ? LIMIT 1`,
+    `SELECT id, title, slug, price_cents, currency, published, files${kind === 'product' ? ', pricing_model' : ''} FROM ${TABLE_BY_KIND[kind]} WHERE id = ? LIMIT 1`,
     [id],
   );
   return rows[0] ?? null;

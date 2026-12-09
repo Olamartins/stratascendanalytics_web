@@ -14,6 +14,8 @@ export interface PricedRow {
   currency: string;
   published: number;
   files?: unknown;
+  /** Products only: anything but 'one_time' (subscription, free, quote) is not sold through the cart. */
+  pricing_model?: string | null;
 }
 
 export interface CartLine extends CartItem {
@@ -49,6 +51,9 @@ export function computeCart(
     const row = lookup(it.kind, it.id);
     if (!row) throw new CartError(`Item not found: ${it.kind} #${it.id}`);
     if (!row.published) throw new CartError(`"${row.title}" is not available for purchase`);
+    if (row.pricing_model && row.pricing_model !== 'one_time') {
+      throw new CartError(`"${row.title}" is not sold through the cart; see its product page`);
+    }
     currency = row.currency || currency;
     const lineTotal = row.price_cents * qty;
     total += lineTotal;

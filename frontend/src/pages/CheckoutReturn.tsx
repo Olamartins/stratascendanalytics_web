@@ -13,9 +13,10 @@ interface VerifyResponse {
     status: string;
     amount_cents: number;
     currency: string;
-    user_email: string;
+    email_hint: string;
     items: { title: string; kind: string; id: number }[];
   } | null;
+  downloads: DownloadLink[];
 }
 
 interface DownloadLink {
@@ -37,16 +38,16 @@ export default function CheckoutReturn() {
       setState('error');
       return;
     }
-    get<VerifyResponse>(`/api/checkout/verify/${encodeURIComponent(reference)}`, { paystack: 'unknown', order: null })
-      .then(async (res) => {
+    get<VerifyResponse>(`/api/checkout/verify/${encodeURIComponent(reference)}`, {
+      paystack: 'unknown',
+      order: null,
+      downloads: [],
+    })
+      .then((res) => {
         setOrder(res.order);
         if (res.order?.status === 'paid') {
           setState('paid');
-          const dl = await get<{ downloads: DownloadLink[] }>(
-            `/api/orders/${res.order.ref}/downloads?email=${encodeURIComponent(res.order.user_email)}`,
-            { downloads: [] },
-          );
-          setDownloads(dl.downloads);
+          setDownloads(res.downloads ?? []);
         } else {
           setState('pending');
         }
@@ -63,7 +64,7 @@ export default function CheckoutReturn() {
             <CheckCircle2 size={56} className="text-accent" aria-hidden />
             <h1 className="mt-5 font-display text-3xl font-extrabold">Payment successful</h1>
             <p className="mt-3 max-w-md text-ink-muted">
-              Order <strong>{order.ref}</strong> is confirmed — a receipt was sent to <strong>{order.user_email}</strong>.
+              Order <strong>{order.ref}</strong> is confirmed — a receipt was sent to <strong>{order.email_hint}</strong>.
             </p>
             <p className="mt-2 text-sm text-ink-faint">Amount paid: <Price cents={order.amount_cents} currency={order.currency} /></p>
             {downloads.length > 0 && (

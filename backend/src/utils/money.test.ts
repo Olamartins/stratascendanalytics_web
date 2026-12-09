@@ -23,6 +23,16 @@ describe('computeCart', () => {
     expect(() => computeCart([{ kind: 'product', id: 3, qty: 1 }], lookup)).toThrow(/not available/);
   });
 
+  it('cart errors carry HTTP 400 so the API reports a client error, not a 500', () => {
+    try {
+      computeCart([{ kind: 'product', id: 3, qty: 1 }], lookup);
+      expect.unreachable();
+    } catch (err) {
+      expect(err).toBeInstanceOf(CartError);
+      expect((err as CartError).status).toBe(400);
+    }
+  });
+
   it('rejects empty carts and clamps qty', () => {
     expect(() => computeCart([], lookup)).toThrow(CartError);
     const { lines } = computeCart([{ kind: 'training', id: 2, qty: 999 }], lookup);

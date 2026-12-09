@@ -1,5 +1,8 @@
 # Phase 1–2 review checklist (before CMS & payments work starts)
 
+> **Historical.** This was the sign-off list for phases 1–2. Phases 4–10 are now built, so items such as
+> "CRUD routers return 501" no longer apply. For current checks see `docs/QA.md` and `docs/DEPLOYMENT.md` §5.
+
 Please review the following in this PR and confirm before I proceed to phases 4–7:
 
 ## Content & discovery
@@ -23,7 +26,7 @@ Please review the following in this PR and confirm before I proceed to phases 4�
 
 ## Backend skeleton
 - [ ] `cd backend && npm run dev` → `GET /api/health` returns ok
-- [ ] `POST /api/admin/login` with seeded admin (`admin@stratascendanalytics.com` / `Admin@12345`)
+- [ ] `POST /api/admin/login` with an admin created via `npm run create-admin`
       sets the HttpOnly cookie; `GET /api/admin/me` returns the user; logout clears it
 - [ ] CRUD routers return 501 placeholders until phase 5 (expected)
 - [ ] `npm test` passes (slugify unit tests); `npm run build` compiles
@@ -32,6 +35,6 @@ Please review the following in this PR and confirm before I proceed to phases 4�
 - [ ] Stack choices: Vite (not Next.js/CRA), Express (not NestJS), mysql2 (no ORM) — OK?
 - [ ] TipTap as the admin WYSIWYG editor — OK?
 - [ ] Currency NGN default with Paystack — OK?
-- [ ] Demo admin credentials documented in README (change after first login) — OK?
+- [x] ~~Demo admin credentials documented in README~~ — replaced: no admin is seeded; use `npm run create-admin`.
 
 Reply with any changes; otherwise I'll proceed to phase 4 (public pages) → 5 (CRUD) → 6 (admin GUI) → 7 (Paystack).

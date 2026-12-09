@@ -39,7 +39,7 @@ export default function AdminLogin() {
           <div>
             <label htmlFor="email" className="mb-1.5 block text-sm font-medium">Email</label>
             <input id="email" type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)}
-              className="focus-ring w-full rounded-mat border border-line bg-surface px-4 py-2.5 text-sm placeholder:text-ink-faint" placeholder="admin@stratascendanalytics.com" />
+              className="focus-ring w-full rounded-mat border border-line bg-surface px-4 py-2.5 text-sm placeholder:text-ink-faint" placeholder="you@stratascendanalytics.com" />
           </div>
           <div>
             <label htmlFor="password" className="mb-1.5 block text-sm font-medium">Password</label>
@@ -52,7 +52,6 @@ export default function AdminLogin() {
             {busy && <Loader2 size={15} className="animate-spin" aria-hidden />} {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
-        <p className="mt-4 text-center text-xs text-ink-faint">Demo: admin@stratascendanalytics.com / Admin@12345</p>
       </div>
     </div>
   );

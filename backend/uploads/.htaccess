@@ -1,0 +1,26 @@
+# Hardening for the uploads folder (copied to the server's UPLOAD_DIR — see docs/DEPLOYMENT.md §2).
+# Uploaded files are data: nothing in here may ever run as code or be listed.
+
+Options -Indexes -ExecCGI
+
+# Never execute or serve server-side scripts, even if one slips past the upload filter.
+<FilesMatch "\.(php\d?|phtml|phar|phps|cgi|pl|py|rb|asp|aspx|jsp|sh|shtml|htaccess)$">
+  Require all denied
+</FilesMatch>
+RemoveHandler .php .php3 .php4 .php5 .php7 .php8 .phtml .phar .cgi .pl .py .asp .aspx .jsp .sh .shtml
+RemoveType .php .php3 .php4 .php5 .php7 .php8 .phtml .phar
+
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+  php_flag engine off
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  # SVGs can carry scripts: sandbox them so opening one directly cannot run code on this origin.
+  <FilesMatch "\.svg$">
+    Header set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+  </FilesMatch>
+</IfModule>

@@ -1,7 +1,7 @@
 # Backend — Stratascend Analytics API
 
 Express 4 + TypeScript + mysql2 (prepared statements via `pool.execute`) + JWT in an
-HttpOnly cookie. Only `/api/admin/*` routes are protected.
+HttpOnly cookie. Admin routes (`/api/admin/*` and `/api/<resource>/admin*`) require login + role.
 
 ## Scripts
 
@@ -11,7 +11,7 @@ npm run dev           # tsx watch on :4000
 npm run build         # tsc -> dist/
 npm start             # node dist/index.js
 npm test              # vitest unit tests
-npm run create-admin  # create/reset an admin user (prompts for password)
+npm run create-admin  # create/reset an admin user (prompts for password, hidden) — no admin is seeded
 ```
 
 ## Structure
@@ -21,8 +21,10 @@ src/
 ├── config/env.ts       # zod-validated environment (loads repo-root .env)
 ├── db/pool.ts          # mysql2 promise pool + query() helper
 ├── middleware/         # auth (JWT cookie, roles), audit log, error handler
-├── routes/             # health, auth (implemented); CRUD routers (phase 5 stubs)
-├── utils/              # slugify (+ unit test)
+├── routes/             # health, auth, CRUD (pages/products/resources/trainings), media, settings,
+│                       # users, orders/checkout/Paystack webhook/downloads, search/contact/dashboard
+├── utils/              # slugify, cart pricing, Paystack client + webhook HMAC, download tokens (+ unit tests)
+├── services/mail.ts    # nodemailer (logs instead of sending until SMTP_* is set)
 └── app.ts / index.ts   # app factory + server bootstrap
 scripts/create-admin.ts
 ```
@@ -42,5 +44,5 @@ Copy repo-root `.env.example` to `.env` and fill: `DB_*`, `JWT_SECRET`, `PAYSTAC
 
 - All SQL via prepared statements (`mysql2` `execute`), inputs validated with zod.
 - `helmet`, CORS restricted to `CORS_ORIGIN` with credentials, rate limit on `/api/*`.
-- Uploads (phase 5) via multer into `UPLOAD_DIR` with type/size allow-listing.
-- Paystack webhooks (phase 7) verified with `x-paystack-signature` HMAC + verify endpoint.
+- Uploads via multer into `UPLOAD_DIR` with type/size allow-listing; `uploads/.htaccess` blocks script execution when Apache serves the folder.
+- Paystack webhooks verified with `x-paystack-signature` HMAC + verify endpoint. The public verify endpoint never returns the buyer's email (masked hint only); order refs carry 64 random bits since they gate the return-page downloads.

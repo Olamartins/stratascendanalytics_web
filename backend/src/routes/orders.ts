@@ -26,8 +26,19 @@ async function lookupRow(kind: CartItem['kind'], id: number): Promise<PricedRow 
   return rows[0] ?? null;
 }
 
+/**
+ * The order ref is a bearer secret: it is in the Paystack callback URL, and the return page
+ * gets download links with it alone — so it carries 64 random bits, not a guessable suffix.
+ */
 function newRef(): string {
-  return `SA-${Date.now()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+  return `SA-${Date.now()}-${crypto.randomBytes(8).toString('hex').toUpperCase()}`;
+}
+
+/** "ada.lovelace@gmail.com" -> "ad***@gmail.com" — enough for the buyer to recognise it. */
+export function maskEmail(email: string): string {
+  const [local, domain] = String(email).split('@');
+  if (!domain) return '***';
+  return `${local.slice(0, Math.min(2, local.length))}***@${domain}`;
 }
 
 async function markPaid(reference: string): Promise<void> {
@@ -59,6 +70,33 @@ async function markPaid(reference: string): Promise<void> {
     amount_cents: order.amount_cents,
     currency: order.currency,
   }).catch((e) => console.error('mail', e));
+}
+
+interface OrderRow {
+  id: number;
+  ref: string;
+  user_email: string;
+  status: string;
+  amount_cents: number;
+  currency: string;
+  items: { kind: string; id: number; title: string; files?: { name: string; path: string }[] }[];
+}
+
+/** Signed per-file download links for a paid order. */
+function downloadLinks(order: OrderRow) {
+  return (order.items ?? [])
+    .filter((i) => Array.isArray(i.files) && i.files.length)
+    .flatMap((i) =>
+      (i.files as { name: string; path: string }[]).map((f, idx) => {
+        const fileId = `${i.kind}-${i.id}-${idx}`;
+        return {
+          item: i.title,
+          name: f.name,
+          fileId,
+          url: `/api/downloads/${order.ref}/${fileId}?token=${signDownloadToken(order.ref, fileId, env.JWT_SECRET)}`,
+        };
+      }),
+    );
 }
 
 // ---------- public checkout ----------
@@ -94,13 +132,33 @@ router.post('/checkout/initiate', validate(checkoutSchema), async (req, res, nex
   }
 });
 
-/** Client-side confirmation after Paystack redirect. */
+/**
+ * Client-side confirmation after the Paystack redirect. Public, so it never returns the
+ * buyer's email or file paths: only a masked email, item titles and (when paid) download links.
+ */
 router.get('/checkout/verify/:reference', async (req, res, next) => {
   try {
     const verification = await paystack.verify(req.params.reference);
     if (verification.data.status === 'success') await markPaid(req.params.reference);
-    const orders = await query<Record<string, unknown>[]>('SELECT ref, status, amount_cents, currency, user_email, items FROM orders WHERE ref = ? OR paystack_ref = ? LIMIT 1', [req.params.reference, req.params.reference]);
-    res.json({ paystack: verification.data.status, order: orders[0] ?? null });
+    const orders = await query<OrderRow[]>('SELECT * FROM orders WHERE ref = ? OR paystack_ref = ? LIMIT 1', [
+      req.params.reference,
+      req.params.reference,
+    ]);
+    const order = orders[0];
+    res.json({
+      paystack: verification.data.status,
+      order: order
+        ? {
+            ref: order.ref,
+            status: order.status,
+            amount_cents: order.amount_cents,
+            currency: order.currency,
+            email_hint: maskEmail(order.user_email),
+            items: (order.items ?? []).map((i) => ({ kind: i.kind, id: i.id, title: i.title })),
+          }
+        : null,
+      downloads: order?.status === 'paid' ? downloadLinks(order) : [],
+    });
   } catch (err) {
     next(err);
   }
@@ -127,13 +185,6 @@ router.post('/paystack/webhook', async (req, res, next) => {
 
 // ---------- downloads (paid orders only, HMAC token per file) ----------
 
-interface OrderRow {
-  id: number;
-  ref: string;
-  user_email: string;
-  status: string;
-  items: { kind: string; id: number; title: string; files?: { name: string; path: string }[] }[];
-}
 
 router.get('/orders/:ref/downloads', async (req, res, next) => {
   try {
@@ -143,17 +194,7 @@ router.get('/orders/:ref/downloads', async (req, res, next) => {
     if (!order) throw new HttpError(404, 'Order not found');
     if (order.status !== 'paid') throw new HttpError(403, 'Order is not paid');
     if (!email || email.toLowerCase() !== order.user_email) throw new HttpError(403, 'Email does not match this order');
-    const downloads = (order.items ?? [])
-      .filter((i) => Array.isArray(i.files) && i.files.length)
-      .flatMap((i) =>
-        (i.files as { name: string; path: string }[]).map((f, idx) => ({
-          item: i.title,
-          name: f.name,
-          fileId: `${i.kind}-${i.id}-${idx}`,
-          url: `/api/downloads/${order.ref}/${i.kind}-${i.id}-${idx}?token=${signDownloadToken(order.ref, `${i.kind}-${i.id}-${idx}`, env.JWT_SECRET)}`,
-        })),
-      );
-    res.json({ ref: order.ref, downloads });
+    res.json({ ref: order.ref, downloads: downloadLinks(order) });
   } catch (err) {
     next(err);
   }

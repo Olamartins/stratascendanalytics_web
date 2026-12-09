@@ -148,6 +148,48 @@ paths:
                   orderRef: { type: string }
                   authorizationUrl: { type: string, format: uri }
                   accessCode: { type: string }
+        '400': { description: Invalid cart (unknown or unpublished item, empty cart) }
+  /api/checkout/verify/{reference}:
+    get:
+      tags: [checkout]
+      summary: Confirm a payment after the Paystack redirect (public; never returns the buyer's email)
+      parameters:
+        - { name: reference, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Paystack status, order summary, and signed download links when paid
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  paystack: { type: string, example: success }
+                  order:
+                    type: object
+                    nullable: true
+                    properties:
+                      ref: { type: string }
+                      status: { type: string, enum: [pending, paid, failed, refunded] }
+                      amount_cents: { type: integer }
+                      currency: { type: string }
+                      email_hint: { type: string, example: 'ad***@gmail.com' }
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            kind: { type: string }
+                            id: { type: integer }
+                            title: { type: string }
+                  downloads:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        item: { type: string }
+                        name: { type: string }
+                        fileId: { type: string }
+                        url: { type: string }
   /api/paystack/webhook:
     post:
       tags: [checkout]

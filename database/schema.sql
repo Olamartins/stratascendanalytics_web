@@ -1,9 +1,9 @@
 -- Stratascend Analytics — MySQL 8 schema
--- Import via phpMyAdmin (or `mysql < schema.sql`), then run seed.sql.
-
-CREATE DATABASE IF NOT EXISTS stratascend
-  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE stratascend;
+-- Import INTO an existing database — this file does not create or select one, because
+-- cPanel prefixes database names (e.g. cpaneluser_stratascend):
+--   phpMyAdmin: select your database in the left sidebar, then Import this file.
+--   CLI:        mysql -u USER -p DB_NAME < database/schema.sql
+-- Then import seed.sql the same way. Create the database as utf8mb4 / utf8mb4_unicode_ci.
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS audit_logs;

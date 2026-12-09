@@ -1,7 +1,12 @@
+import path from 'node:path';
 import { config } from 'dotenv';
 import { z } from 'zod';
 
+// Real environment variables always win (cPanel / hosting UI). Then a .env in the current
+// directory (e.g. the backend app root on a server), then the repo-root .env used in dev.
+// dotenv never overrides a variable that is already set, so the first source found wins.
 config();
+config({ path: path.resolve(__dirname, '../../../.env') }); // src/config or dist/config -> repo root
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),

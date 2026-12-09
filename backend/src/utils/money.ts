@@ -1,3 +1,5 @@
+import { HttpError } from '../middleware/error';
+
 export interface CartItem {
   kind: 'product' | 'resource' | 'training';
   id: number;
@@ -23,8 +25,11 @@ export interface CartLine extends CartItem {
   files: unknown;
 }
 
-export class CartError extends Error {
-  status = 400;
+/** Client error in the submitted cart — surfaced to the caller as HTTP 400. */
+export class CartError extends HttpError {
+  constructor(message: string) {
+    super(400, message);
+  }
 }
 
 /**

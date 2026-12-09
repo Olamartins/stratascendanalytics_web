@@ -1,11 +1,10 @@
 -- Stratascend Analytics — seed data (demo content, replace via the admin CMS).
--- Demo admin: admin@stratascendanalytics.com / Admin@12345  (change immediately after first login)
--- Hash below is bcrypt of "Admin@12345".
-
-USE stratascend;
-
-INSERT INTO users (name, email, password_hash, role) VALUES
-  ('Demo Admin', 'admin@stratascendanalytics.com', '$2a$10$0UnQ9rCMQ/X.SGeZcFdulOkciHofcybo30QWJxYZqzlsCBg3F5qyS', 'admin');
+-- Import into the same database as schema.sql (select it in phpMyAdmin, or `mysql ... DB_NAME < seed.sql`).
+--
+-- No admin user is seeded (a password published in the repo would be a standing backdoor).
+-- After importing, create your admin with a password only you know:
+--   cd backend && npm run create-admin -- --email you@example.com --name "Your Name"
+-- (you will be prompted for the password).
 
 INSERT INTO settings (`key`, value, updated_by) VALUES
   ('site', JSON_OBJECT(
@@ -16,39 +15,39 @@ INSERT INTO settings (`key`, value, updated_by) VALUES
     'phone', '+2349014506008',
     'address', '3, Daniella Close, Elikpokwuodu, Port Harcourt, Nigeria',
     'socials', JSON_OBJECT('facebook', '', 'twitter', '', 'youtube', '')
-  ), 1),
-  ('paystack', JSON_OBJECT('publicKey', 'pk_test_replace_me', 'currency', 'NGN'), 1),
-  ('header', JSON_OBJECT('ctaLabel', 'Get a Quote', 'ctaHref', '/contact'), 1),
-  ('footer', JSON_OBJECT('copyright', 'Stratascend Analytics'), 1);
+  ), NULL),
+  ('paystack', JSON_OBJECT('publicKey', 'pk_test_replace_me', 'currency', 'NGN'), NULL),
+  ('header', JSON_OBJECT('ctaLabel', 'Get a Quote', 'ctaHref', '/contact'), NULL),
+  ('footer', JSON_OBJECT('copyright', 'Stratascend Analytics'), NULL);
 
 -- Pages (type=page) + blog posts (type=post)
 INSERT INTO pages (title, slug, type, content_html, excerpt, meta_title, meta_desc, published, created_by) VALUES
   ('Home', 'home', 'page',
    '<h1>Elevating Strategy, Empowering Growth</h1><p>We merge strategic thinking with AI-powered analytics to unlock growth opportunities for your business.</p>',
    'Data analytics as a service, BI, dashboards, predictive analytics and training.',
-   'Stratascend Analytics — Home', 'Data analytics as a service, BI, dashboards and training for growing businesses.', 1, 1),
+   'Stratascend Analytics — Home', 'Data analytics as a service, BI, dashboards and training for growing businesses.', 1, NULL),
   ('About', 'about', 'page',
    '<h1>About Us</h1><p>We are your growth partners, harnessing data, technology and strategy to turn challenges into opportunities.</p><h2>Core values</h2><ul><li>Excellence</li><li>Insight</li><li>Collaboration</li><li>Innovation</li><li>Timeliness</li></ul>',
    'More than a digital agency — your growth partners.',
-   'About — Stratascend Analytics', 'Our story, vision, mission and core values.', 1, 1),
+   'About — Stratascend Analytics', 'Our story, vision, mission and core values.', 1, NULL),
   ('Services', 'services', 'page',
    '<h1>Services — Insights that Drive Action</h1><p>DAaaS, Business Intelligence, Data Visualization, Predictive Analytics, Web Development, Digital Transformation, Training, Dashboard Templates.</p>',
    'Eight ways we turn data into decisions.',
-   'Services — Stratascend Analytics', 'Analytics as a service, BI, dashboards, predictive analytics, web development and training.', 1, 1),
+   'Services — Stratascend Analytics', 'Analytics as a service, BI, dashboards, predictive analytics, web development and training.', 1, NULL),
   ('Contact', 'contact', 'page',
    '<h1>Contact</h1><p>3, Daniella Close, Elikpokwuodu, Port Harcourt · +234 901 450 6008</p>',
    'We are here to help.',
-   'Contact — Stratascend Analytics', 'Get a quote or schedule a call with Stratascend Analytics.', 1, 1),
-  ('Terms of Service', 'terms', 'page', '<h1>Terms of Service</h1><p>Placeholder terms. Replace via the admin CMS before go-live.</p>', 'Terms of service.', 'Terms — Stratascend Analytics', 'Terms of service.', 1, 1),
-  ('Privacy Policy', 'privacy', 'page', '<h1>Privacy Policy</h1><p>Placeholder privacy policy. Replace via the admin CMS before go-live.</p>', 'Privacy policy.', 'Privacy — Stratascend Analytics', 'Privacy policy.', 1, 1),
+   'Contact — Stratascend Analytics', 'Get a quote or schedule a call with Stratascend Analytics.', 1, NULL),
+  ('Terms of Service', 'terms', 'page', '<h1>Terms of Service</h1><p>Placeholder terms. Replace via the admin CMS before go-live.</p>', 'Terms of service.', 'Terms — Stratascend Analytics', 'Terms of service.', 1, NULL),
+  ('Privacy Policy', 'privacy', 'page', '<h1>Privacy Policy</h1><p>Placeholder privacy policy. Replace via the admin CMS before go-live.</p>', 'Privacy policy.', 'Privacy — Stratascend Analytics', 'Privacy policy.', 1, NULL),
   ('5 KPIs every SME should watch weekly', 'post-5-kpis-every-sme-should-watch-weekly', 'post',
-   '<p>Placeholder article body. Edit in the admin CMS.</p>', 'A weekly KPI shortlist for small businesses.', 'Insights — Stratascend Analytics', 'Weekly KPIs for SMEs.', 1, 1),
+   '<p>Placeholder article body. Edit in the admin CMS.</p>', 'A weekly KPI shortlist for small businesses.', 'Insights — Stratascend Analytics', 'Weekly KPIs for SMEs.', 1, NULL),
   ('From spreadsheet chaos to one dashboard', 'post-from-spreadsheet-chaos-to-one-dashboard', 'post',
-   '<p>Placeholder article body. Edit in the admin CMS.</p>', 'Consolidate reporting into a single dashboard.', 'Insights — Stratascend Analytics', 'One dashboard to rule your reporting.', 1, 1),
+   '<p>Placeholder article body. Edit in the admin CMS.</p>', 'Consolidate reporting into a single dashboard.', 'Insights — Stratascend Analytics', 'One dashboard to rule your reporting.', 1, NULL),
   ('Predictive analytics: a starter guide', 'post-predictive-analytics-a-starter-guide', 'post',
-   '<p>Placeholder article body. Edit in the admin CMS.</p>', 'Forecasting basics for business teams.', 'Insights — Stratascend Analytics', 'Predictive analytics starter guide.', 1, 1),
+   '<p>Placeholder article body. Edit in the admin CMS.</p>', 'Forecasting basics for business teams.', 'Insights — Stratascend Analytics', 'Predictive analytics starter guide.', 1, NULL),
   ('Why dashboards beat gut feeling', 'post-why-dashboards-beat-gut-feeling', 'post',
-   '<p>Placeholder article body. Edit in the admin CMS.</p>', 'Data-driven decisions made simple.', 'Insights — Stratascend Analytics', 'Why dashboards beat gut feeling.', 1, 1);
+   '<p>Placeholder article body. Edit in the admin CMS.</p>', 'Data-driven decisions made simple.', 'Insights — Stratascend Analytics', 'Why dashboards beat gut feeling.', 1, NULL);
 
 -- 8 placeholder products (ebooks, templates, solutions)
 INSERT INTO products (title, slug, description_html, price_cents, currency, type, category, tags, images, files, published) VALUES
@@ -144,4 +143,4 @@ INSERT INTO trainings (title, slug, description_html, syllabus_html, price_cents
    '[]', 1);
 
 INSERT INTO audit_logs (user_id, action, resource_type, resource_id, meta) VALUES
-  (1, 'seed', 'system', NULL, JSON_OBJECT('note', 'Initial seed data loaded'));
+  (NULL, 'seed', 'system', NULL, JSON_OBJECT('note', 'Initial seed data loaded'));

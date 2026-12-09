@@ -18,7 +18,7 @@ cd backend && npm ci && npm run build         # -> backend/dist
 ## 1. Database (cPanel → phpMyAdmin)
 
 1. Create a MySQL database, e.g. `cpaneluser_stratascend`, and a user with a strong password; grant ALL on that DB.
-2. Import `database/schema.sql`, then `database/seed.sql` (Import tab → select file).
+2. In phpMyAdmin, **click your database in the left sidebar first**, then Import `database/schema.sql`, then `database/seed.sql` (Import tab → select file). The SQL files don't create or `USE` a database, so they work with cPanel's prefixed names.
 3. Verify tables exist: users, pages, products, resources, trainings, orders, transactions, media, settings, audit_logs.
 
 ## 2. Backend — option A: cPanel Node.js app
@@ -64,7 +64,7 @@ cd backend && npm ci && npm run build         # -> backend/dist
 
 - [ ] `GET https://api.../api/health` → ok
 - [ ] `GET https://stratascendanalytics.com` → site loads; toggle dark mode (persists)
-- [ ] Admin login at `/admin/login` with the seeded admin; **change the password** via `npm run create-admin` (run on the server in the app root with env loaded) or through Admin → Users & Roles
+- [ ] Create the first admin on the server (app root, env loaded): `npm run create-admin -- --email you@example.com --name "Your Name"` (prompts for the password; no admin is seeded). Then log in at `/admin/login`
 - [ ] Buy a ₦1 test product in Paystack test mode end-to-end; confirm order = paid, receipt email arrives, download link works at `/downloads`
 - [ ] Upload an image via Admin → Media; use its path in a product
 - [ ] Set Site Settings (contact email, Paystack public key) via Admin → Settings

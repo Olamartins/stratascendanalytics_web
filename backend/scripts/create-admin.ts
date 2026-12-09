@@ -5,9 +5,28 @@ import { slugify } from '../src/utils/slugify';
 
 /**
  * Creates or resets an admin user:
- *   npm run create-admin -- --email admin@stratascendanalytics.com --name "Admin" --password "..."
- * If --password is omitted you will be prompted (input hidden).
+ *   npm run create-admin -- --email you@example.com --name "Your Name"
+ * You are prompted for the password (input hidden). --password "..." also works but
+ * leaves the password in your shell history, so prefer the prompt.
  */
+/** Prompt for a value without echoing it to the terminal. */
+function promptHidden(label: string): Promise<string> {
+  return new Promise((resolve) => {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
+    const out = rl as unknown as { _writeToOutput: (s: string) => void; output: { write: (s: string) => void } };
+    let muted = false;
+    out._writeToOutput = (s: string) => {
+      if (!muted) out.output.write(s);
+    };
+    rl.question(label, (answer) => {
+      out.output.write('\n');
+      rl.close();
+      resolve(answer);
+    });
+    muted = true;
+  });
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const get = (flag: string) => {
@@ -20,13 +39,7 @@ async function main() {
   let password = get('--password');
 
   if (!password) {
-    password = await new Promise<string>((resolve) => {
-      const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-      rl.question('Password: ', (answer) => {
-        rl.close();
-        resolve(answer);
-      });
-    });
+    password = await promptHidden('Password (min 8 chars): ');
   }
   if (!password || password.length < 8) {
     console.error('Password must be at least 8 characters.');

@@ -9,7 +9,7 @@ site (public storefront + admin CMS) built with **React + Tailwind + Framer Moti
 ```
 ├── frontend/          # Vite + React 18 + TS + Tailwind 3 + Framer Motion (public site & admin shell)
 ├── backend/           # Express + TS API, mysql2, JWT-cookie auth, multer uploads, Paystack
-├── database/          # schema.sql (import via phpMyAdmin) + seed.sql (demo content & admin user)
+├── database/          # schema.sql + seed.sql (demo content) — import into an existing DB (phpMyAdmin or CLI)
 ├── api/openapi.yaml   # OpenAPI 3.1 spec of the REST API (import into Postman)
 ├── docs/
 │   ├── CONTENT_MAP.md # Phase 1: content map of the existing WordPress site
@@ -20,8 +20,12 @@ site (public storefront + admin CMS) built with **React + Tailwind + Framer Moti
 
 ## Quick start (dev)
 
+**Windows shortcut:** with MySQL 8 running, `pwsh -File database\setup-local.ps1` does step 1 and the DB part of
+step 2 for you (creates the DB + a local app user, imports schema + seed, writes `DB_*`/`JWT_SECRET` into `.env`;
+asks for your MySQL root password). The backend reads `.env` from `backend/` or, failing that, the repo root.
+
 ```bash
-# 1. Database: create DB and import schema + seed (phpMyAdmin or CLI)
+# 1. Database: create DB, then import schema + seed INTO it (the SQL files don't pick a DB name)
 mysql -u root -p -e "CREATE DATABASE stratascend CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 mysql -u root -p stratascend < database/schema.sql
 mysql -u root -p stratascend < database/seed.sql
@@ -36,8 +40,15 @@ cd backend && npm install && npm run dev
 cd frontend && npm install && npm run dev
 ```
 
-**Demo admin login:** `admin@stratascendanalytics.com` / `Admin@12345`
-— change it right after first login via `cd backend && npm run create-admin -- --email you@... --password "..."`.
+**Admin login:** no admin is seeded. Create one (you'll be prompted for the password, input hidden):
+
+```bash
+cd backend && npm run create-admin -- --email you@example.com --name "Your Name"
+```
+
+> If you imported an older `seed.sql` that created `admin@stratascendanalytics.com` / `Admin@12345`,
+> that password is public: reset it with `npm run create-admin -- --email admin@stratascendanalytics.com`
+> or delete that user in Admin → Users & Roles.
 
 ## Phases
 
@@ -60,7 +71,7 @@ cd frontend && npm install && npm run dev
   [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken), [bcryptjs](https://github.com/dcodeIO/bcrypt.js),
   [multer](https://github.com/expressjs/multer), [zod](https://zod.dev), [nodemailer](https://nodemailer.com),
   [helmet](https://helmetjs.github.io)/[cors](https://github.com/expressjs/cors)/[express-rate-limit](https://github.com/expressjs/rate-limiter).
-- Planned for CMS phase: [TipTap](https://tiptap.dev) rich-text editor.
+- Admin rich-text editor: [TipTap](https://tiptap.dev).
 - Payments: [Paystack API](https://paystack.com/docs/api) (server-side init + signature-verified webhooks).
 
 ## Production env vars

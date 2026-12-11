@@ -20,7 +20,7 @@ cd backend && npm ci && npm run build         # -> backend/dist
 1. Create a MySQL database, e.g. `cpaneluser_stratascend`, and a user with a strong password; grant ALL on that DB.
 2. In phpMyAdmin, **click your database in the left sidebar first**, then Import `database/schema.sql`, then `database/seed.sql` (Import tab → select file). The SQL files don't create or `USE` a database, so they work with cPanel's prefixed names.
 3. Verify tables exist: users, pages, products, resources, trainings, orders, transactions, media, settings, audit_logs.
-4. **Updating an existing database?** Fresh installs need nothing more. If your database was created before a change, Import each file in `database/migrations/` that you haven't run yet, in number order (e.g. `001_product_apps.sql` adds SaaS / web / desktop app products). Each runs once; a second run fails with "Duplicate column", which is harmless.
+4. **Updating an existing database?** Fresh installs need nothing more. If your database was created before a change, Import each file in `database/migrations/` that you haven't run yet, in number order (e.g. `001_product_apps.sql` adds SaaS / web / desktop app products). Each runs once; a second run fails with "Duplicate column" or "Table already exists", which is harmless.
 
 ## 2. Backend — option A: cPanel Node.js app
 

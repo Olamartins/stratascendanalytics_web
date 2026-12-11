@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  FileText, GraduationCap, Image as ImageIcon, LayoutDashboard, LogOut,
+  Briefcase, FileText, GraduationCap, Image as ImageIcon, LayoutDashboard, LogOut,
   Menu, MessageSquareQuote, Package, ShoppingBag, ScrollText, Settings, ShoppingCart, Users, X,
 } from 'lucide-react';
 import { adminGet, adminPost } from './api';
@@ -15,6 +15,7 @@ const NAV = [
   { to: '/admin/resources', label: 'Resources', icon: ShoppingBag },
   { to: '/admin/trainings', label: 'Trainings', icon: GraduationCap },
   { to: '/admin/testimonials', label: 'Testimonials', icon: MessageSquareQuote },
+  { to: '/admin/vacancies', label: 'Vacancies', icon: Briefcase },
   { to: '/admin/orders', label: 'Orders', icon: ShoppingCart },
   { to: '/admin/customers', label: 'Customers', icon: Users },
   { to: '/admin/media', label: 'Media', icon: ImageIcon },

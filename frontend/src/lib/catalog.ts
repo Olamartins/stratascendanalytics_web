@@ -1,4 +1,4 @@
-import type { PagePost, Product, Resource, Testimonial, Training } from './types';
+import type { Job, PagePost, Product, Resource, Testimonial, Training } from './types';
 
 const API = import.meta.env.VITE_API_URL ?? '';
 
@@ -88,6 +88,10 @@ export const fetchCmsPage = (slug: string, fallbackHtml: string, fallbackTitle: 
 /** Published client feedback. Falls back to none, so the section stays hidden if the API is down. */
 export const fetchTestimonials = () =>
   get<{ items: Testimonial[] }>('/api/testimonials', { items: [] }).then((r) => r.items);
+
+/** Open vacancies. Resolves to null if the list could not be loaded, so pages don't wrongly say "no vacancies". */
+export const fetchJobs = () =>
+  get<{ items: Job[] } | null>('/api/jobs', null).then((r) => r?.items ?? null);
 export const searchAll = (q: string) =>
   get<{ results: { type: string; title: string; slug: string; excerpt: unknown; url: string }[] }>(
     `/api/search?q=${encodeURIComponent(q)}`,

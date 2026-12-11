@@ -26,6 +26,49 @@ export const testimonialSchema = z.object({
   published: z.coerce.boolean().default(true),
 });
 
+const optText = (max: number) => z.string().trim().max(max).nullish().transform((v) => v || null);
+
+export const jobSchema = z
+  .object({
+    title: z.string().trim().min(1, 'Job title is required').max(160),
+    team: optText(120),
+    location: optText(120),
+    work_mode: z.enum(['remote', 'hybrid', 'onsite']).default('remote'),
+    employment_type: z.enum(['full_time', 'part_time', 'contract', 'internship']).default('full_time'),
+    salary: optText(120),
+    summary: optText(500),
+    responsibilities: optText(5000),
+    requirements: optText(5000),
+    apply_email: z
+      .string()
+      .trim()
+      .max(190)
+      .nullish()
+      .transform((v) => v || null)
+      .refine((v) => v == null || z.string().email().safeParse(v).success, 'Enter a valid email address'),
+    apply_url: z
+      .string()
+      .trim()
+      .max(500)
+      .nullish()
+      .transform((v) => (!v ? null : /^https?:\/\//i.test(v) ? v : `https://${v}`))
+      .refine((v) => v == null || /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(v), 'Enter a valid web address'),
+    closing_date: z
+      .string()
+      .trim()
+      .nullish()
+      .transform((v) => v || null)
+      .refine((v) => v == null || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Use the date picker (YYYY-MM-DD)'),
+    sort_order: z.coerce.number().int().min(0).max(9999).default(0),
+    published: z.coerce.boolean().default(true),
+  });
+
+/** A new vacancy needs somewhere to send applications. */
+export const jobCreateSchema = jobSchema.refine((j) => j.apply_email || j.apply_url, {
+  message: 'Add an email address or a link where people can apply',
+  path: ['apply_email'],
+});
+
 export const pageSchema = z.object({
   title: z.string().min(1).max(200),
   slug: z.string().max(200).nullish(),

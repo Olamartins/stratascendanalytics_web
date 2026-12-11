@@ -14,6 +14,8 @@ import {
 import Container from '../components/Container';
 import PageTransition from '../components/PageTransition';
 import Testimonials from '../components/Testimonials';
+import { VizNerdTeaser } from '../components/VizNerd';
+import { CareersTeaser } from '../components/Careers';
 
 const SERVICES = [
   { icon: LineChart, title: 'Data Analytics as a Service', text: 'Insight on demand, intelligence at scale — expert analytics without the overhead.' },
@@ -157,6 +159,8 @@ export default function Home() {
         </Container>
       </section>
 
+      <VizNerdTeaser />
+
       {/* Featured products */}
       <section className="bg-surface-sunken py-20">
         <Container>
@@ -222,6 +226,8 @@ export default function Home() {
           </div>
         </Container>
       </section>
+
+      <CareersTeaser />
 
       {/* CTA */}
       <section className="py-20">

@@ -7,6 +7,7 @@ import OrdersAdmin from './OrdersAdmin';
 import MediaAdmin from './MediaAdmin';
 import ProductsAdmin from './ProductsAdmin';
 import TestimonialsAdmin from './TestimonialsAdmin';
+import JobsAdmin from './JobsAdmin';
 import SettingsAdmin from './SettingsAdmin';
 import { AuditAdmin, CustomersAdmin } from './SimpleList';
 import { Price } from '../../components/ui';
@@ -111,6 +112,7 @@ export default function AdminApp() {
         <Route path="resources" element={<CrudManager title="Resources" singular="resource" adminBase="/api/resources" columns={resourceColumns} fields={resourceFields} defaults={{ kind: 'ebook', currency: 'NGN', price_cents: 0, published: false }} transform={tagsTransform} />} />
         <Route path="trainings" element={<CrudManager title="Trainings" singular="training" adminBase="/api/trainings" columns={trainingColumns} fields={trainingFields} defaults={{ currency: 'NGN', price_cents: 0, published: false }} />} />
         <Route path="testimonials" element={<TestimonialsAdmin />} />
+        <Route path="vacancies" element={<JobsAdmin />} />
         <Route path="orders" element={<OrdersAdmin />} />
         <Route path="customers" element={<CustomersAdmin />} />
         <Route path="media" element={<MediaAdmin />} />

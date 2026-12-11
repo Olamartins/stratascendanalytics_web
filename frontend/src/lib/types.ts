@@ -101,3 +101,25 @@ export interface Testimonial {
   /** 1–5 in half steps; null = no stars shown. */
   rating: number | null;
 }
+
+export type WorkMode = 'remote' | 'hybrid' | 'onsite';
+export type EmploymentType = 'full_time' | 'part_time' | 'contract' | 'internship';
+
+export interface Job {
+  id: number;
+  title: string;
+  team: string | null;
+  location: string | null;
+  work_mode: WorkMode;
+  employment_type: EmploymentType;
+  salary: string | null;
+  summary: string | null;
+  /** One item per line. */
+  responsibilities: string | null;
+  /** One item per line. */
+  requirements: string | null;
+  apply_email: string | null;
+  apply_url: string | null;
+  /** YYYY-MM-DD, or null when open until unpublished. */
+  closing_date: string | null;
+}

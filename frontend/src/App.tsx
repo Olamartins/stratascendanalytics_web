@@ -10,6 +10,7 @@ import ProductDetail from './pages/ProductDetail';
 import Resources from './pages/Resources';
 import ResourceDetail from './pages/ResourceDetail';
 import Trainings from './pages/Trainings';
+import Careers from './pages/Careers';
 import TrainingDetail from './pages/TrainingDetail';
 import Blog from './pages/Blog';
 import PostDetail from './pages/PostDetail';
@@ -46,6 +47,7 @@ function RoutesLocation() {
         <Route path="/resources" element={<Resources />} />
         <Route path="/resources/:slug" element={<ResourceDetail />} />
         <Route path="/training" element={<Trainings />} />
+        <Route path="/careers" element={<Careers />} />
         <Route path="/training/:slug" element={<TrainingDetail />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<PostDetail />} />

@@ -8,6 +8,7 @@ import ordersRouter from './orders';
 import usersRouter from './users';
 import miscRouter from './misc';
 import testimonialsRouter from './testimonials';
+import jobsRouter from './jobs';
 
 const router = Router();
 
@@ -21,6 +22,7 @@ router.use('/api', ordersRouter); // /api/checkout/*, /api/paystack/webhook, /ap
 router.use('/api/media', mediaRouter);
 router.use('/api/settings', settingsRouter);
 router.use('/api/testimonials', testimonialsRouter);
+router.use('/api/jobs', jobsRouter);
 router.use('/api/admin/users', usersRouter);
 router.use('/api', miscRouter); // /api/search, /api/contact, /api/admin/dashboard, /api/admin/audit-logs, /api/admin/trainings/:id/enrollments
 

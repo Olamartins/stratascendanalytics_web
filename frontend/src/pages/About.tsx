@@ -4,6 +4,7 @@ import Container from '../components/Container';
 import PageTransition from '../components/PageTransition';
 import Testimonials from '../components/Testimonials';
 import { CtaLink, PageHero } from '../components/ui';
+import { VizNerdFeature } from '../components/VizNerd';
 
 const VALUES = [
   { icon: Award, name: 'Excellence', text: 'Every solution, delivered with precision.' },
@@ -56,6 +57,8 @@ export default function About() {
             </motion.div>
           ))}
         </div>
+
+        <VizNerdFeature />
 
         <Testimonials variant="inline" />
 
